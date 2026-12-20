@@ -6,7 +6,7 @@ import { BlogList } from "./BlogList";
 export function BlogListWrapper() {
   const pathname = usePathname();
 
-  if (pathname === "/blog") return null;
+  if (pathname === "/blog" || pathname === "/admin") return null;
 
   return <BlogList />;
 }

@@ -13,15 +13,19 @@ import { ChevronDown, MapPin, Check, Car } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { IoCallOutline } from "react-icons/io5";
 import { hotline } from "@/config/info.config";
+import { usePrices, useTableValues } from "@/context/PricingContext";
+import { airportDistrict, airportSeatLabel } from "@/lib/price-catalog";
+import { airportPrice } from "@/lib/pricing";
 
 export function QuickPriceChecker() {
   const { language } = useLanguage();
+  const getPrice = usePrices();
+  const tableValue = useTableValues(language);
   const [tripType, setTripType] = useState<"to-airport" | "from-airport">(
     "to-airport",
   );
   const [selectedLocation, setSelectedLocation] = useState("");
   const [carType, setCarType] = useState<"seats5" | "seats7">("seats5");
-  const [quickPrice, setQuickPrice] = useState<number | null>(null);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCarDropdownOpen, setIsCarDropdownOpen] = useState(false);
@@ -34,9 +38,12 @@ export function QuickPriceChecker() {
 
   const lang = language || "vi";
   const isToAirport = tripType === "to-airport";
-  const availableLocations = isToAirport
-    ? airportData.toAirport
-    : airportData.fromAirport;
+  const direction = isToAirport ? "toAirport" : "fromAirport";
+  const availableLocations = airportData[direction];
+  const selected = availableLocations.find((item) => item.district === selectedLocation);
+  const quickPrice = selected ? getPrice(airportPrice(direction, selected, carType)) : null;
+  const seatLabel = (seat: typeof carType) =>
+    tableValue({ ...airportSeatLabel(direction, seat), text: text.card[seat] });
 
   const smoothTransition = { duration: 0.4, ease: [0.32, 0.72, 0, 1] };
 
@@ -60,15 +67,6 @@ export function QuickPriceChecker() {
       setIsDropdownOpen(false);
     }
   };
-
-  useEffect(() => {
-    if (selectedLocation) {
-      const selected = availableLocations.find(
-        (item) => item.district === selectedLocation,
-      );
-      if (selected) setQuickPrice(selected.price[carType]);
-    } else setQuickPrice(null);
-  }, [selectedLocation, carType, tripType, availableLocations]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -157,7 +155,9 @@ export function QuickPriceChecker() {
           >
             <div className="flex items-center gap-2 truncate text-gray-800">
               <MapPin size={18} className="text-primary" />
-              {selectedLocation || text.card.selectDistrict[lang]}
+              {selected
+                ? tableValue(airportDistrict(direction, selected.district))
+                : text.card.selectDistrict[lang]}
             </div>
             <ChevronDown
               size={20}
@@ -199,7 +199,7 @@ export function QuickPriceChecker() {
                       }}
                       className="hover:bg-primary/5 flex cursor-pointer items-center justify-between px-5 py-2 font-semibold text-gray-700"
                     >
-                      {loc.district}
+                      {tableValue(airportDistrict(direction, loc.district))}
                       {selectedLocation === loc.district && (
                         <Check size={16} className="text-primary" />
                       )}
@@ -227,9 +227,7 @@ export function QuickPriceChecker() {
           >
             <div className="flex items-center gap-2 text-gray-800">
               <Car size={18} className="text-primary" />
-              {carType === "seats5"
-                ? text.card.seats5[lang]
-                : text.card.seats7[lang]}
+              {seatLabel(carType)}
             </div>
             <ChevronDown
               size={20}
@@ -268,7 +266,7 @@ export function QuickPriceChecker() {
                   }}
                   className="hover:bg-primary/5 flex cursor-pointer items-center justify-between px-5 py-3 font-semibold text-gray-700"
                 >
-                  {text.card.seats5[lang]}
+                  {seatLabel("seats5")}
                   {carType === "seats5" && (
                     <Check size={16} className="text-primary" />
                   )}
@@ -280,7 +278,7 @@ export function QuickPriceChecker() {
                   }}
                   className="hover:bg-primary/5 flex cursor-pointer items-center justify-between px-5 py-3 font-semibold text-gray-700"
                 >
-                  {text.card.seats7[lang]}
+                  {seatLabel("seats7")}
                   {carType === "seats7" && (
                     <Check size={16} className="text-primary" />
                   )}
@@ -293,14 +291,14 @@ export function QuickPriceChecker() {
 
       {/* Display price and call button */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {quickPrice && (
+        {quickPrice !== null && (
           <div className="bg-primary/5 border-primary flex h-16 flex-1 items-center rounded-2xl border-l-4 px-6">
             <div>
               <p className="text-xs font-bold text-gray-400 uppercase">
                 {text.card.priceFrom[lang]}
               </p>
               <p className="text-primary text-3xl font-black">
-                {quickPrice.toLocaleString()} <span className="text-lg">đ</span>
+                {quickPrice.toLocaleString("vi-VN")} <span className="text-lg">đ</span>
               </p>
             </div>
           </div>

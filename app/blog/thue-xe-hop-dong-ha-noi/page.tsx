@@ -1,6 +1,8 @@
 // app\blog\thue-xe-hop-dong-ha-noi\page.tsx
 import BlogLayout from "@/components/blog/BlogLayout";
 import { contractRentalData } from "@/data/contract-rental";
+import { BlogPrice } from "@/components/blog/BlogPrice";
+import { contractPrice } from "@/lib/pricing";
 
 export const metadata = {
   title: "Thuê xe hợp đồng Hà Nội giá rẻ 2026 | Bảng giá & kinh nghiệm",
@@ -36,10 +38,28 @@ export default function Page() {
 
       <ul>
         <li>
-          Xe 5 chỗ: <strong>{contractRentalData.car5.rows[2].d26}</strong>
+          Xe 5 chỗ:{" "}
+          <strong>
+            <BlogPrice
+              entry={contractPrice(
+                "car5",
+                contractRentalData.car5.rows[2],
+                "d26",
+              )}
+            />
+          </strong>
         </li>
         <li>
-          Xe 7 chỗ: <strong>{contractRentalData.car7.rows[2].d26}</strong>
+          Xe 7 chỗ:{" "}
+          <strong>
+            <BlogPrice
+              entry={contractPrice(
+                "car7",
+                contractRentalData.car7.rows[2],
+                "d26",
+              )}
+            />
+          </strong>
         </li>
       </ul>
 

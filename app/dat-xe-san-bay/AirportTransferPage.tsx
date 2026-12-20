@@ -7,6 +7,9 @@ import { airportData } from "@/data/airport-taxi";
 import { airportText as text } from "@/config/text.config";
 import { useLanguage } from "@/context/LanguageContext";
 import { QuickPriceChecker } from "@/components/sections/QuickPriceChecker";
+import { usePrices, usePricing, useTableValues } from "@/context/PricingContext";
+import { airportSectionTitle, airportTables, orderedTableRows } from "@/lib/price-catalog";
+import { airportPrice, formatPrice, type AirportDirection } from "@/lib/pricing";
 
 // Các variants giữ nguyên như cũ
 const containerVariants = {
@@ -27,62 +30,58 @@ const itemVariants = {
 };
 
 export default function AirportTransferPage() {
-  const { language, isLoading } = useLanguage();
+  const { language } = useLanguage();
+  const { prices } = usePricing();
+  const getPrice = usePrices();
   const lang = (language as "vi" | "en") || "vi";
+  const tableValue = useTableValues(lang);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (isLoading || !mounted) return <div className="min-h-screen bg-white" />;
+  if (!mounted) return <div className="min-h-screen bg-white" />;
 
-  const PriceTable = ({
-    title,
-    data,
-  }: {
-    title: string;
-    data: typeof airportData.toAirport;
-  }) => (
+  const lowestOutboundPrice = Math.min(
+    ...airportData.toAirport.map((location) =>
+      getPrice(airportPrice("toAirport", location, "seats5")),
+    ),
+  );
+
+  const cellStyles = [
+    "whitespace-nowrap text-center text-gray-400",
+    "text-gray-800 md:px-6",
+    "text-primary text-center font-semibold md:px-6",
+    "text-primary text-center font-semibold md:px-6",
+  ];
+
+  const PriceTable = ({ direction }: { direction: AirportDirection }) => (
     <div className="flex flex-col gap-6">
       <h3 className="flex items-center gap-2 text-xl font-bold text-gray-800">
         <div className="bg-primary h-8 w-2 rounded-full" />
-        {title}
+        {tableValue(airportTables[direction].title)}
       </h3>
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl md:rounded-3xl">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="bg-gray-800 text-white">
-                <th className="px-1 py-4 text-center md:px-4">
-                  {text.table.colNo[lang]}
-                </th>
-                <th className="px-1 py-4 text-center md:px-6">
-                  {text.table.colDistrict[lang]}
-                </th>
-                <th className="px-1 py-4 text-center md:px-6">
-                  {lang === "vi" ? "Xe 5 chỗ" : "5-Seater"}
-                </th>
-                <th className="px-1 py-4 text-center md:px-6">
-                  {lang === "vi" ? "Xe 7 chỗ" : "7-Seater"}
-                </th>
+                {airportTables[direction].columns.map((column, index) => (
+                  <th key={column.id} className={`py-4 text-center ${index === 0 ? "w-px whitespace-nowrap px-2" : "px-1 md:px-6"}`}>
+                    {tableValue(column)}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {data.map((item, idx) => (
-                <tr key={idx} className="hover:bg-primary/5 transition-colors">
-                  <td className="px-1 py-3 text-center text-gray-400 md:px-4">
-                    {idx + 1}
-                  </td>
-                  <td className="px-1 py-3 text-gray-800 md:px-6">
-                    {item.district}
-                  </td>
-                  <td className="text-primary px-1 py-3 text-center font-semibold md:px-6">
-                    {item.price.seats5.toLocaleString()}đ
-                  </td>
-                  <td className="text-primary px-1 py-3 text-center font-semibold md:px-6">
-                    {item.price.seats7.toLocaleString()}đ
-                  </td>
+              {orderedTableRows(airportTables[direction], prices).map(({ id, cells }) => (
+                <tr key={id} className="hover:bg-primary/5 transition-colors">
+                  {cells.map((entry, index) => entry && (
+                    <td key={entry.id} className={`py-3 ${index === 0 ? "px-2" : "px-1"} ${cellStyles[index]}`}>
+                      {tableValue(entry)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -150,25 +149,11 @@ export default function AirportTransferPage() {
       <section className="bg-gray-50 px-6 py-24">
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-16 text-center text-3xl font-bold text-gray-900">
-            {text.table.title[lang]}
+            {tableValue(airportSectionTitle)}
           </h2>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-            <PriceTable
-              title={
-                lang === "vi"
-                  ? "Chiều đi: Hà Nội → Nội Bài"
-                  : "Route: Hanoi → Noi Bai"
-              }
-              data={airportData.toAirport}
-            />
-            <PriceTable
-              title={
-                lang === "vi"
-                  ? "Chiều về: Nội Bài → Hà Nội"
-                  : "Route: Noi Bai → Hanoi"
-              }
-              data={airportData.fromAirport}
-            />
+            <PriceTable direction="toAirport" />
+            <PriceTable direction="fromAirport" />
           </div>
         </div>
       </section>
@@ -251,7 +236,7 @@ export default function AirportTransferPage() {
                     Với hệ thống xe túc trực 24/7, quý khách có thể dễ dàng{" "}
                     <strong>đặt xe sân bay</strong> cho các chuyến bay đêm hoặc
                     sáng sớm mà không lo thiếu xe hay tăng giá đột ngột. Mức giá
-                    trọn gói chỉ từ 250.000đ giúp bạn tiết kiệm tối đa ngân sách
+                    trọn gói chỉ từ {formatPrice(lowestOutboundPrice)} giúp bạn tiết kiệm tối đa ngân sách
                     di chuyển.
                   </p>
                 </div>

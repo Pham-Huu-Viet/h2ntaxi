@@ -2,6 +2,13 @@
 
 import BlogLayout from "@/components/blog/BlogLayout";
 import { contractRentalData } from "@/data/contract-rental";
+import {
+  BlogPrice,
+  BlogPriceSummary,
+  BlogTableText,
+} from "@/components/blog/BlogPrice";
+import { contractPeriod } from "@/lib/price-catalog";
+import { contractPrice } from "@/lib/pricing";
 
 export const metadata = {
   title:
@@ -11,6 +18,14 @@ export const metadata = {
 };
 
 export default function Page() {
+  const { columns } = contractRentalData.commonHeaders;
+  const car5Prices = columns.map(({ id }) =>
+    contractPrice("car5", contractRentalData.car5.rows[2], id),
+  );
+  const car7Prices = columns.map(({ id }) =>
+    contractPrice("car7", contractRentalData.car7.rows[2], id),
+  );
+
   return (
     <BlogLayout
       title="Bảng giá thuê xe hợp đồng Hà Nội mới nhất"
@@ -40,15 +55,14 @@ export default function Page() {
       </p>
 
       <ul>
-        <li>
-          Gói 24 ngày: <strong>{contractRentalData.car5.rows[2].d24}</strong>
-        </li>
-        <li>
-          Gói 26 ngày: <strong>{contractRentalData.car5.rows[2].d26}</strong>
-        </li>
-        <li>
-          Gói 30 ngày: <strong>{contractRentalData.car5.rows[2].d30}</strong>
-        </li>
+        {columns.map(({ id, label }, index) => (
+          <li key={id}>
+            Gói <BlogTableText entry={contractPeriod("car5", id, label)} />:{" "}
+            <strong>
+              <BlogPrice entry={car5Prices[index]} />
+            </strong>
+          </li>
+        ))}
       </ul>
 
       <p>
@@ -65,15 +79,14 @@ export default function Page() {
       </p>
 
       <ul>
-        <li>
-          Gói 24 ngày: <strong>{contractRentalData.car7.rows[2].d24}</strong>
-        </li>
-        <li>
-          Gói 26 ngày: <strong>{contractRentalData.car7.rows[2].d26}</strong>
-        </li>
-        <li>
-          Gói 30 ngày: <strong>{contractRentalData.car7.rows[2].d30}</strong>
-        </li>
+        {columns.map(({ id, label }, index) => (
+          <li key={id}>
+            Gói <BlogTableText entry={contractPeriod("car7", id, label)} />:{" "}
+            <strong>
+              <BlogPrice entry={car7Prices[index]} />
+            </strong>
+          </li>
+        ))}
       </ul>
 
       {/* GIẢI THÍCH */}
@@ -90,8 +103,7 @@ export default function Page() {
       <p>Tuy nhiên, một số chi phí phát sinh có thể bao gồm:</p>
 
       <ul>
-        <li>Km vượt mức (~7.500đ/km)</li>
-        <li>Giờ ngoài giờ (~70.000đ/giờ)</li>
+        <li>Km vượt mức và giờ phát sinh theo loại xe và gói thuê</li>
         <li>Làm việc ngày lễ</li>
       </ul>
 
@@ -135,9 +147,10 @@ export default function Page() {
       <h2>Kết luận</h2>
 
       <p>
-        Bảng giá thuê xe hợp đồng tại Hà Nội dao động từ 24 – 34 triệu/tháng tùy
-        loại xe và số ngày sử dụng. Đây là lựa chọn tối ưu cho những ai cần di
-        chuyển thường xuyên, ổn định và chuyên nghiệp.
+        Bảng giá thuê xe hợp đồng tại Hà Nội dao động từ{" "}
+        <BlogPriceSummary entries={[...car5Prices, ...car7Prices]} />
+        /tháng tùy loại xe và số ngày sử dụng. Đây là lựa chọn tối ưu cho những
+        ai cần di chuyển thường xuyên, ổn định và chuyên nghiệp.
       </p>
 
       {/* CTA */}

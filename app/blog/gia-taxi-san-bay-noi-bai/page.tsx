@@ -1,6 +1,9 @@
 // app\blog\gia-taxi-san-bay-noi-bai\page.tsx
 import BlogLayout from "@/components/blog/BlogLayout";
 import { airportData } from "@/data/airport-taxi";
+import { BlogPrice, BlogTableText } from "@/components/blog/BlogPrice";
+import { airportDistrict } from "@/lib/price-catalog";
+import { airportPrice } from "@/lib/pricing";
 
 export default function Page() {
   return (
@@ -18,9 +21,12 @@ export default function Page() {
       <h2>Bảng giá taxi đi sân bay</h2>
 
       <ul>
-        {airportData.toAirport.map((item, i) => (
-          <li key={i}>
-            {item.district}: {item.price.seats5.toLocaleString()}đ
+        {airportData.toAirport.map((item) => (
+          <li key={item.district}>
+            <BlogTableText
+              entry={airportDistrict("toAirport", item.district)}
+            />
+            : <BlogPrice entry={airportPrice("toAirport", item, "seats5")} />
           </li>
         ))}
       </ul>

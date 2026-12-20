@@ -1,26 +1,33 @@
 "use client";
 
-import { contractRentalData } from "@/data/contract-rental";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePricing, useTableValues } from "@/context/PricingContext";
+import { contractTables, orderedTableRows } from "@/lib/price-catalog";
 
 const pxTable = "px-1 md:px-6";
-const pxSTT = "px-1 md:px-4";
+const pxSTT = "whitespace-nowrap px-2";
+const contractCellClasses = [
+  `text-center font-medium text-gray-400 ${pxSTT}`,
+  `font-medium text-gray-800 ${pxTable}`,
+];
 
 export default function ContractRentalClient() {
   const { language } = useLanguage();
+  const { prices } = usePricing();
   const lang = (language as "vi" | "en") || "vi";
+  const tableValue = useTableValues(lang);
 
   const PriceTable = ({ carKey }: { carKey: "car5" | "car7" }) => {
-    const data = contractRentalData[carKey];
-    const headers = contractRentalData.commonHeaders;
+    const table = contractTables[carKey];
+    const { title, columns } = table;
 
     return (
       <div className="mb-20 flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <h3 className="flex items-center gap-2 text-xl font-bold text-gray-800">
             <div className="bg-primary h-8 w-2 rounded-full" />
-            {data.title[lang]}
+            {tableValue(title)}
           </h3>
         </div>
 
@@ -29,58 +36,32 @@ export default function ContractRentalClient() {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-gray-800 text-white">
-                  <th className={`py-5 text-center ${pxSTT}`}>
-                    {headers.stt[lang]}
-                  </th>
-                  <th className={`min-w-20 py-5 text-center ${pxTable}`}>
-                    {headers.description[lang]}
-                  </th>
-                  {headers.columns.map((col) => (
+                  {columns.map((column, index) => (
                     <th
-                      key={col.id}
-                      className={`py-5 text-center font-semibold ${pxTable}`}
+                      key={column.id}
+                      className={`py-5 text-center ${index === 0 ? `w-px ${pxSTT}` : pxTable} ${index === 1 ? "min-w-20" : ""}`}
                     >
-                      {col.label[lang]}
+                      {tableValue(column)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {data.rows.map((row, idx) => {
-                  const isPriceRow = row.stt === 3;
-                  return (
-                    <tr
-                      key={idx}
-                      className="transition-colors hover:bg-red-50/40"
-                    >
+                {orderedTableRows(table, prices).map(({ id, cells, highlight }) => (
+                  <tr
+                    key={id}
+                    className="transition-colors hover:bg-red-50/40"
+                  >
+                    {cells.map((entry, index) => entry && (
                       <td
-                        className={`py-3 text-center font-medium text-gray-400 ${pxSTT}`}
+                        key={entry.id}
+                        className={`py-3 ${contractCellClasses[index] ?? `${pxTable} text-center ${highlight ? "text-primary font-semibold" : "text-gray-600"}`}`}
                       >
-                        {row.stt}
+                        {tableValue(entry)}
                       </td>
-                      <td
-                        className={`py-3 font-medium text-gray-800 ${pxTable}`}
-                      >
-                        {row.content[lang]}
-                      </td>
-                      <td
-                        className={`py-3 text-center ${pxTable} ${isPriceRow ? "text-primary font-semibold" : "text-gray-600"}`}
-                      >
-                        {row.d24}
-                      </td>
-                      <td
-                        className={`py-3 text-center ${pxTable} ${isPriceRow ? "text-primary font-semibold" : "text-gray-600"}`}
-                      >
-                        {row.d26}
-                      </td>
-                      <td
-                        className={`py-3 text-center ${pxTable} ${isPriceRow ? "text-primary font-semibold" : "text-gray-600"}`}
-                      >
-                        {row.d30}
-                      </td>
-                    </tr>
-                  );
-                })}
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -127,8 +108,8 @@ export default function ContractRentalClient() {
                 title: lang === "en" ? "Rental Terms" : "Điều khoản thuê",
                 items: [
                   lang === "en"
-                    ? "Fixed working time: 8 hours/day"
-                    : "Thời gian làm việc: 8 giờ/ngày",
+                    ? "Working hours follow the selected package"
+                    : "Thời gian làm việc theo gói thuê đã chọn",
                   lang === "en"
                     ? "Professional drivers included"
                     : "Bao gồm tài xế chuyên nghiệp",

@@ -19,9 +19,9 @@ export const contractRentalData = {
     stt: { vi: "STT", en: "No." },
     description: { vi: "Số ngày thuê /tháng", en: "Days per month" },
     columns: [
-      { id: "d24", label: { vi: "24 ngày", en: "24 Days" }, color: "#fee2e2" }, // Red 100
-      { id: "d26", label: { vi: "26 ngày", en: "26 Days" }, color: "#fecaca" }, // Red 200
-      { id: "d30", label: { vi: "30 ngày", en: "30 Days" }, color: "#fca5a5" }, // Red 300
+      { id: "d24" as const, label: { vi: "24 ngày", en: "24 Days" }, color: "#fee2e2" }, // Red 100
+      { id: "d26" as const, label: { vi: "26 ngày", en: "26 Days" }, color: "#fecaca" }, // Red 200
+      { id: "d30" as const, label: { vi: "30 ngày", en: "30 Days" }, color: "#fca5a5" }, // Red 300
     ],
   },
 

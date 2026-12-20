@@ -2,7 +2,8 @@
 
 import { hotline } from "@/config/info.config";
 import { useLanguage } from "@/context/LanguageContext";
-import { longDistanceData, LongDistanceRoute } from "@/data/long-distance";
+import { useTableValues } from "@/context/PricingContext";
+import { longDistanceTables } from "@/lib/price-catalog";
 import { motion } from "framer-motion";
 
 const pxTable = "px-4 md:px-6";
@@ -10,30 +11,26 @@ const pxTable = "px-4 md:px-6";
 export default function LongDistancePage() {
   const { language } = useLanguage();
   const lang = (language as "vi" | "en") || "vi";
+  const tableValue = useTableValues(lang);
 
   const handleCall = () => {
     window.location.href = `tel:${hotline}`;
   };
 
   const PriceTable = ({ carKey }: { carKey: "car5" | "car7" }) => {
-    const data = longDistanceData[carKey];
-
-    const formatRouteName = (route: LongDistanceRoute) => {
-      const from = route.from[lang];
-      const to = route.to[lang];
-      if (from === to) return from;
-      if (from === "Liên tỉnh" || from === "Interprovincial") {
-        return `${from} ${to.toLowerCase()}`;
-      }
-      return `${from} — ${to}`;
-    };
+    const { title, columns, rows } = longDistanceTables[carKey];
+    const cellStyles = [
+      "border-r border-gray-50 bg-white font-medium text-gray-800 group-hover:bg-red-50/40",
+      "text-primary text-center font-semibold",
+      "text-center text-gray-600",
+    ];
 
     return (
       <div className="mb-16">
         <div className="mb-6 flex flex-col gap-4">
           <h3 className="flex items-center gap-2 text-xl font-bold text-gray-800">
             <div className="bg-primary h-8 w-2 rounded-full" />
-            {data.title[lang]}
+            {tableValue(title)}
           </h3>
         </div>
 
@@ -42,62 +39,27 @@ export default function LongDistancePage() {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-gray-800 text-white">
-                  <th className={`py-5 text-center ${pxTable}`}>
-                    {lang === "en" ? "Route" : "Quãng đường"}
-                  </th>
-                  <th className={`py-5 text-center ${pxTable}`}>
-                    {lang === "en" ? "Price" : "Đơn giá"}
-                  </th>
-                  <th className={`py-5 text-center ${pxTable}`}>
-                    {lang === "en" ? "Limit" : "Số Km/Giờ"}
-                  </th>
+                  {columns.map((column) => (
+                    <th key={column.id} className={`py-5 text-center ${pxTable}`}>
+                      {tableValue(column)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {data.routes.map((route, idx) => {
-                  const currentName = formatRouteName(route);
-                  let rowSpan = 1;
-                  const isFirstOfGroup =
-                    idx === 0 ||
-                    formatRouteName(data.routes[idx - 1]) !== currentName;
-
-                  if (isFirstOfGroup) {
-                    let j = idx + 1;
-                    while (
-                      j < data.routes.length &&
-                      formatRouteName(data.routes[j]) === currentName
-                    ) {
-                      rowSpan++;
-                      j++;
-                    }
-                  }
-
-                  return (
-                    <tr
-                      key={idx}
-                      className="group transition-colors hover:bg-red-50/40"
-                    >
-                      {isFirstOfGroup && (
-                        <td
-                          rowSpan={rowSpan}
-                          className={`border-r border-gray-50 bg-white py-3 font-medium text-gray-800 transition-colors group-hover:bg-red-50/40 ${pxTable}`}
-                        >
-                          {currentName}
-                        </td>
-                      )}
+                {rows.map(({ id, cells }) => (
+                  <tr key={id} className="group transition-colors hover:bg-red-50/40">
+                    {cells.map((entry, index) => entry && (
                       <td
-                        className={`text-primary py-3 text-center font-semibold transition-colors ${pxTable}`}
+                        key={entry.id}
+                        rowSpan={"rowSpan" in entry ? entry.rowSpan : undefined}
+                        className={`py-3 transition-colors ${pxTable} ${cellStyles[index]}`}
                       >
-                        {route.price.toLocaleString()}đ
+                        {tableValue(entry)}
                       </td>
-                      <td
-                        className={`py-3 text-center text-gray-600 transition-colors ${pxTable}`}
-                      >
-                        {route.limit}
-                      </td>
-                    </tr>
-                  );
-                })}
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

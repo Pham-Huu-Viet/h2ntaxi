@@ -2,6 +2,13 @@
 
 import BlogLayout from "@/components/blog/BlogLayout";
 import { airportData } from "@/data/airport-taxi";
+import {
+  BlogPrice,
+  BlogPriceSummary,
+  BlogTableText,
+} from "@/components/blog/BlogPrice";
+import { airportDistrict } from "@/lib/price-catalog";
+import { airportPrice } from "@/lib/pricing";
 
 export const metadata = {
   title: "Đi sân bay Nội Bài bao nhiêu tiền? Giá taxi Hà Nội 2026",
@@ -10,9 +17,12 @@ export const metadata = {
 };
 
 export default function Page() {
-  const avg =
-    airportData.toAirport.reduce((a, b) => a + b.price.seats5, 0) /
-    airportData.toAirport.length;
+  const fiveSeatPrices = airportData.toAirport.map((item) =>
+    airportPrice("toAirport", item, "seats5"),
+  );
+  const sevenSeatPrices = airportData.toAirport.map((item) =>
+    airportPrice("toAirport", item, "seats7"),
+  );
 
   return (
     <BlogLayout
@@ -44,19 +54,28 @@ export default function Page() {
       </p>
 
       <p className="text-2xl font-bold text-red-500">
-        ~ {Math.round(avg).toLocaleString()}đ / chuyến (xe 5 chỗ)
+        ~ <BlogPriceSummary entries={fiveSeatPrices} mode="average" /> / chuyến
+        (xe 5 chỗ)
       </p>
 
       <ul>
         {airportData.toAirport.map((item, i) => (
-          <li key={i}>
-            {item.district}:{" "}
-            <strong>{item.price.seats5.toLocaleString()}đ</strong>
+          <li key={item.district}>
+            <BlogTableText
+              entry={airportDistrict("toAirport", item.district)}
+            />
+            :{" "}
+            <strong>
+              <BlogPrice entry={fiveSeatPrices[i]} />
+            </strong>
           </li>
         ))}
       </ul>
 
-      <p>Với xe 7 chỗ, giá thường cao hơn khoảng 30.000đ – 50.000đ.</p>
+      <p>
+        Giá xe 7 chỗ dao động trong khoảng{" "}
+        <BlogPriceSummary entries={sevenSeatPrices} /> tùy khu vực.
+      </p>
 
       {/* SO SÁNH */}
       <h2>So sánh các phương tiện đi sân bay</h2>
@@ -128,9 +147,10 @@ export default function Page() {
       <h2>Kết luận</h2>
 
       <p>
-        Như vậy, chi phí đi sân bay Nội Bài từ Hà Nội thường dao động khoảng
-        250.000đ – 300.000đ tùy khu vực và loại xe. Nếu bạn ưu tiên sự tiện lợi,
-        đúng giờ và thoải mái, taxi sân bay vẫn là lựa chọn tốt nhất.
+        Như vậy, chi phí đi sân bay Nội Bài từ Hà Nội thường dao động khoảng{" "}
+        <BlogPriceSummary entries={[...fiveSeatPrices, ...sevenSeatPrices]} />{" "}
+        tùy khu vực và loại xe. Nếu bạn ưu tiên sự tiện lợi, đúng giờ và thoải
+        mái, taxi sân bay vẫn là lựa chọn tốt nhất.
       </p>
 
       {/* CTA */}

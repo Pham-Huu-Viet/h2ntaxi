@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AirportTransferPage from "./AirportTransferPage";
 
 export const metadata: Metadata = {
-  title: "Taxi sân bay Nội Bài giá rẻ chỉ từ 180k | Đặt xe sân bay Hà Nội 24/7",
+  title: "Taxi sân bay Nội Bài giá rẻ | Đặt xe sân bay Hà Nội 24/7",
   description:
     "Dịch vụ taxi sân bay Nội Bài giá rẻ nhất Hà Nội. Đặt xe nhanh 24/7, dàn xe đời mới 4-7 chỗ: Vios, Accent, Nissan Terra, VinFast Limo Green sạch sẽ, không mùi thuốc. Tài xế đón đúng giờ, lịch sự.",
   keywords: [
@@ -31,7 +31,6 @@ export const metadata: Metadata = {
     "taxi nội bài mỹ đình",
     "taxi nội bài hoàn kiếm",
     "xe đưa đón sân bay giá tốt",
-    "taxi sân bay 180k",
     "taxi sân bay trọn gói",
   ],
   alternates: {

@@ -8,6 +8,9 @@ import { Footer } from "@/components/layouts/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { FloatingContactButtons } from "@/components/layouts/FloatingContactButtons";
 import { BlogListWrapper } from "@/components/blog/BlogListWrapper";
+import { connection } from "next/server";
+import { PricingProvider } from "@/context/PricingContext";
+import { readPublishedPrices } from "@/lib/published-prices";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -93,11 +96,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
+  const prices = await readPublishedPrices().catch(() => ({}));
+
   return (
     <html lang="vi">
       <body
@@ -106,7 +112,7 @@ export default function RootLayout({
         <LanguageProvider>
           <Header />
           <JsonLd />
-          {children}
+          <PricingProvider initialPrices={prices}>{children}</PricingProvider>
 
           <BlogListWrapper />
 

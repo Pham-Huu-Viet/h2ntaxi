@@ -2,6 +2,8 @@
 
 import BlogLayout from "@/components/blog/BlogLayout";
 import { contractRentalData } from "@/data/contract-rental";
+import { BlogPrice } from "@/components/blog/BlogPrice";
+import { contractPrice } from "@/lib/pricing";
 
 export const metadata = {
   title:
@@ -57,11 +59,27 @@ export default function Page() {
       <ul>
         <li>
           Xe 5 chỗ (26 ngày):{" "}
-          <strong>{contractRentalData.car5.rows[2].d26}</strong>
+          <strong>
+            <BlogPrice
+              entry={contractPrice(
+                "car5",
+                contractRentalData.car5.rows[2],
+                "d26",
+              )}
+            />
+          </strong>
         </li>
         <li>
           Xe 7 chỗ (26 ngày):{" "}
-          <strong>{contractRentalData.car7.rows[2].d26}</strong>
+          <strong>
+            <BlogPrice
+              entry={contractPrice(
+                "car7",
+                contractRentalData.car7.rows[2],
+                "d26",
+              )}
+            />
+          </strong>
         </li>
       </ul>
 

@@ -2,6 +2,9 @@
 
 import BlogLayout from "@/components/blog/BlogLayout";
 import { longDistanceData } from "@/data/long-distance";
+import { BlogPrice, BlogTableText } from "@/components/blog/BlogPrice";
+import { longDistanceLabel, longDistanceLimit } from "@/lib/price-catalog";
+import { longDistancePrice } from "@/lib/pricing";
 
 export const metadata = {
   title: "Taxi đường dài Hà Nội giá bao nhiêu? Đi tỉnh, về quê chi tiết 2026",
@@ -42,15 +45,22 @@ export default function Page() {
       <ul>
         {longDistanceData.car5.routes.map((route, i) => (
           <li key={i}>
-            {route.to.vi}: <strong>{route.price.toLocaleString()}đ/km</strong> (
-            {route.limit})
+            <BlogTableText
+              entry={{ ...longDistanceLabel("car5", route), text: route.to }}
+            />
+            :{" "}
+            <strong>
+              <BlogPrice entry={longDistancePrice("car5", route)} />/
+              {route.from.vi === route.to.vi ? "giờ" : "km"}
+            </strong>{" "}
+            (<BlogTableText entry={longDistanceLimit("car5", route)} />)
           </li>
         ))}
       </ul>
 
       <p>
-        Với xe 7 chỗ, giá thường cao hơn khoảng 1.000đ – 2.000đ/km tùy quãng
-        đường.
+        Xem <a href="/dat-xe-duong-dai">bảng giá taxi đường dài</a> để biết đơn
+        giá xe 7 chỗ theo quãng đường.
       </p>
 
       {/* GIẢI THÍCH */}

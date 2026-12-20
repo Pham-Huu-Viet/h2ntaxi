@@ -4,7 +4,7 @@ import LongDistancePage from "./LongDistancePage";
 export const metadata: Metadata = {
   title: "Taxi đường dài Hà Nội đi tỉnh giá rẻ | Xe về quê, du lịch 4-7 chỗ",
   description:
-    "Dịch vụ taxi đường dài từ Hà Nội đi tỉnh, xe về quê, xe du lịch giá rẻ chỉ từ 8.000đ/km. Dàn xe 4-7 chỗ đời mới, sạch sẽ, tài xế kinh nghiệm đường trường, cam kết đúng giờ.",
+    "Dịch vụ taxi đường dài từ Hà Nội đi tỉnh, xe về quê, xe du lịch giá rẻ. Dàn xe 4-7 chỗ đời mới, sạch sẽ, tài xế kinh nghiệm đường trường, cam kết đúng giờ.",
   keywords: [
     "taxi đường dài",
     "taxi duong dai",

@@ -2,11 +2,15 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { PhoneCall } from "lucide-react";
 import { SiZalo } from "react-icons/si";
 import { hotline } from "@/config/info.config";
 
 export function FloatingContactButtons() {
+  const pathname = usePathname();
+  if (pathname === "/admin") return null;
+
   const handleCall = () => {
     window.location.href = `tel:${hotline}`;
   };
