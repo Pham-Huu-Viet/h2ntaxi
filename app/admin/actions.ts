@@ -41,7 +41,11 @@ export async function publishPriceChanges(changes: unknown) {
   try {
     const prices = await writePublishedPrices(changes);
     return { status: "saved", prices } as const;
-  } catch {
+  } catch (error) {
+    console.error(
+      "Could not save published prices.",
+      error instanceof Error ? error.message : "",
+    );
     return { status: "failed" } as const;
   }
 }

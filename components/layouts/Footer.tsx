@@ -34,7 +34,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
-                  href="/"
+                  href="/thue-xe-hop-dong"
                   className="hover:text-primary text-gray-400 transition-colors"
                 >
                   {t("home", language)}
@@ -42,7 +42,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/contract"
+                  href="/dat-xe-san-bay"
                   className="hover:text-primary text-gray-400 transition-colors"
                 >
                   {t("airportTransfer", language)}
@@ -50,7 +50,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/long-distance"
+                  href="/dat-xe-duong-dai"
                   className="hover:text-primary text-gray-400 transition-colors"
                 >
                   {t("longDistance", language)}
